@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/aircraft_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bf2c1"
+display_name = "Curtiss BF2C-1 Goshawk"
+country = "USA - US Navy"
+manufacturer = "Curtiss Aeroplane and Motor Company (Model 67)"
+year = 1934
+rank = 1
+engine = "Wright R-1820-04 Cyclone, 9-cylinder air-cooled radial"
+power_hp = 770.0
+max_speed_kph = 362.0
+cruise_speed_kph = 290.0
+stall_speed_kph = 95.0
+ceiling_m = 7000.0
+climb_ms = 10.9
+wingspan_m = 9.6
+length_m = 7.01
+armament = "2 x .30 cal Browning machine guns; provision for 4 x 100 lb bombs (weapons not yet implemented)"
+notes = "Max speed 225 mph at 8000 ft and climb 2150 ft/min per historyofwar.org. Cruise, stall and ceiling values are in-game tuning estimates, not historical data. The WEP red zone is an arcade overboost mechanic, not a historical BF2C-1 feature."
+sources = PackedStringArray("https://www.historyofwar.org/articles/weapons_curtiss_BF2C.html", "https://en.wikipedia.org/wiki/Curtiss_BF2C_Goshawk", "https://wiki.warthunder.com/unit/bf2c_1", "https://www.warbirdsresourcegroup.org/NARG/bf2c_goshawk-specs.html")

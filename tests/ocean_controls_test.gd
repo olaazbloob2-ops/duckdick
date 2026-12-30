@@ -1,0 +1,75 @@
+extends Node
+
+var failures: Array[String] = []
+var ocean
+
+
+func _ready() -> void:
+	ocean = load("res://scenes/OceanFlight.tscn").instantiate()
+	add_child(ocean)
+	await get_tree().create_timer(0.4).timeout
+	_check(ocean.plane != null, "plane spawned")
+	_check(ocean.ocean != null, "ocean spawned")
+	_check(is_equal_approx(ocean.spec.max_speed_kph, 362.0), "BF2C-1 data loaded")
+
+	var forward0: Vector3 = -ocean.plane.global_basis.z
+	_touch(Vector2(400, 360), true, 0)
+	await get_tree().process_frame
+	_drag(Vector2(520, 360), Vector2(120, 0), 0)
+	await get_tree().create_timer(0.5).timeout
+	_check(ocean.cursor.length() > 0.1, "drag moves steering cursor")
+	var forward1: Vector3 = -ocean.plane.global_basis.z
+	_check(forward0.angle_to(forward1) > 0.05, "plane follows steering input")
+	_touch(Vector2(520, 360), false, 0)
+	await get_tree().create_timer(1.2).timeout
+	_check(ocean.cursor.length() < 0.15, "cursor recenters on release")
+
+	var lr: Rect2 = ocean.lever_rect
+	_check(lr.size.x > 0.0, "lever rect computed")
+	_touch(Vector2(lr.get_center().x, lr.end.y - 10.0), true, 1)
+	await get_tree().process_frame
+	_check(ocean.throttle < 0.2, "lever down = low throttle")
+	_drag(Vector2(lr.get_center().x, lr.position.y + 2.0), Vector2(0, -lr.size.y), 1)
+	await get_tree().create_timer(0.2).timeout
+	_check(ocean.throttle > 1.0, "lever to red zone = WEP throttle")
+	_check(ocean.wep_active, "WEP active above 100 percent")
+	await get_tree().create_timer(0.5).timeout
+	_check(ocean.engine_heat > 0.0, "WEP builds engine heat")
+	_touch(Vector2(lr.get_center().x, lr.position.y + 2.0), false, 1)
+
+	ocean.plane.global_position.y = 1.0
+	await get_tree().create_timer(0.2).timeout
+	_check(ocean.crashed, "ocean contact crashes plane")
+
+	for f in failures:
+		print("FAIL: ", f)
+	if failures.is_empty():
+		print("OCEAN CONTROLS TEST PASS")
+	get_tree().quit()
+
+
+func _to_window(pos: Vector2) -> Vector2:
+	return ocean.get_viewport().get_final_transform() * pos
+
+
+func _touch(pos: Vector2, pressed: bool, index: int) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = _to_window(pos)
+	e.pressed = pressed
+	Input.parse_input_event(e)
+
+
+func _drag(pos: Vector2, relative: Vector2, index: int) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = index
+	e.position = _to_window(pos)
+	e.relative = relative * ocean.get_viewport().get_final_transform().get_scale()
+	Input.parse_input_event(e)
+
+
+func _check(condition: bool, name: String) -> void:
+	if condition:
+		print("ok: ", name)
+	else:
+		failures.append(name)

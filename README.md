@@ -1,44 +1,60 @@
 # DuckDick Dogfight
 
-An arcade 3D aircraft dogfight game built with Godot 4.3.
+Arcade aircraft combat game in Godot 4.3, built for touch (mobile-first) play.
 
-You fly a interceptor against 3 enemy AI planes. Destroy all of them before they
-shoot you down — or before you crash into the ground.
+## Current prototype: Ocean Flight
 
-## Run
+Empty procedural ocean, one aircraft: the **Curtiss BF2C-1 Goshawk** (USA, Rank I),
+a real War Thunder Rank I reserve aircraft. The goal of this milestone is control
+feel and performance — no weapons yet.
 
-Open the project folder in Godot 4.3 and press F5, or run:
+Open the project in Godot 4.3 and press F5 (the ocean scene is the main scene).
+On desktop, the mouse emulates touch.
 
-```bash
-godot --path .
-```
+### Controls
 
-## Controls
+- **Drag anywhere on the screen** — moves the steering cursor; the plane flies
+  toward it and banks into the turn. Releasing recenters the cursor.
+- **Right-side throttle lever** — drag up/down: 0–100% throttle, top red zone = WEP
+  (arcade overboost: +8% top speed, builds engine heat, overheat cuts power).
+- **RESET button** (top right) or **R** after a splash — restart.
+- **Esc** — quit.
 
-| Key | Action |
-| --- | --- |
-| W / S | Pitch down / up |
-| A / D | Roll left / right |
-| Q / E | Yaw left / right |
-| Shift / Ctrl | Throttle up / down |
-| Space | Machine guns |
-| R | Restart (after game over) |
-| Esc | Quit |
+### BF2C-1 data (`data/bf2c1.tres`)
+
+| Spec | Value | Source |
+| --- | --- | --- |
+| Engine | Wright R-1820-04 Cyclone, 9-cylinder radial, 770 hp | historyofwar.org |
+| Span / length | 31 ft 6 in / 23 ft 0 in (9.60 / 7.01 m) | historyofwar.org |
+| Max speed | 225 mph at 8,000 ft (362 km/h) | historyofwar.org |
+| Climb | 2,150 ft/min (10.9 m/s) | historyofwar.org |
+| Armament | 2 x .30 cal Brownings; 4 x 100 lb bomb provision | Wikipedia / WT |
+
+Cruise, stall and ceiling values are in-game tuning estimates, not historical data.
+The WEP red zone is an arcade mechanic, not a historical BF2C-1 feature.
+The model is a procedural approximation (retracted gear configuration), not a
+Blender-grade replica. Sources: historyofwar.org, en.wikipedia.org/wiki/Curtiss_BF2C_Goshawk,
+wiki.warthunder.com/unit/bf2c_1, warbirdsresourcegroup.org.
+
+## Previous prototype: Arena Dogfight
+
+The original keyboard dogfight is preserved at `scenes/Main.tscn`
+(`godot --path . res://scenes/Main.tscn`). WASD/QE flight, Space guns, 3 enemy AI planes.
 
 ## Structure
 
-- `scenes/Main.tscn` — single entry scene; the world is built in code
-- `scripts/main.gd` — game setup, chase camera, combat-area bounds, game state
-- `scripts/player.gd` — arcade flight model and guns
-- `scripts/enemy.gd` — enemy AI: pursue, orbit, break off, ground avoidance
-- `scripts/bullet.gd` — projectile movement and hit detection
-- `scripts/plane_factory.gd` — procedural multi-part aircraft models and explosions
-- `scripts/hud.gd` — hull/throttle/speed/altitude telemetry, crosshair, messages
-- `tests/` — headless smoke test (spawning, bullet hits, deaths, win/lose flows)
+- `scenes/OceanFlight.tscn` + `scripts/ocean_flight.gd` — ocean prototype: cursor steering, camera follow, throttle/WEP lever, flight model
+- `scripts/ocean_hud.gd` — touch HUD: telemetry, throttle lever with red WEP zone, cursor, RESET
+- `scripts/bf2c_model.gd` — procedural BF2C-1 biplane with articulated ailerons/elevator/rudder and spinning prop
+- `shaders/ocean.gdshader` — mobile-friendly procedural waves, sun glint, horizon fade
+- `data/` — aircraft data resources (specs + sources)
+- `scenes/Main.tscn`, `scripts/main.gd`, `scripts/player.gd`, `scripts/enemy.gd` — previous arena dogfight
+- `scripts/plane_factory.gd`, `scripts/bullet.gd`, `scripts/hud.gd` — shared model/effects and arena systems
 
-## Smoke test
+## Tests
 
 ```bash
-godot --headless --path . res://tests/SmokeTest.tscn            # player-death path
-godot --headless --path . res://tests/SmokeTest.tscn -- victory # victory path
+godot --headless --path . res://tests/OceanControlsTest.tscn   # touch steering, throttle/WEP, crash
+godot --headless --path . res://tests/SmokeTest.tscn           # arena: combat and death path
+godot --headless --path . res://tests/SmokeTest.tscn -- victory # arena: victory path
 ```
