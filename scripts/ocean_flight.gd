@@ -106,26 +106,18 @@ func _input(event: InputEvent) -> void:
 		apply_look_delta(event.relative)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_1:
-				damage.apply_damage("wingL", 1.0)
-			KEY_2:
-				damage.apply_damage("wingR", 1.0)
-			KEY_3:
-				damage.apply_damage("engine", 0.5)
-			KEY_4:
-				damage.apply_damage("elevator", 1.0)
-			KEY_5:
-				damage.apply_damage("rudder", 1.0)
-			KEY_6:
-				damage.apply_damage("fuselage", 1.0)
-
-
 func apply_look_delta(rel: Vector2) -> void:
 	look_yaw -= rel.x * LOOK_SENSITIVITY
 	look_pitch -= rel.y * LOOK_SENSITIVITY
+
+
+func damage_component(id: String) -> void:
+	if damage == null or crashed:
+		return
+	var amount := 1.0
+	if id == "engine":
+		amount = 0.5
+	damage.apply_damage(id, amount)
 
 
 func toggle_view() -> void:

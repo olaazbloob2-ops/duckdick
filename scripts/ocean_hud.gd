@@ -15,6 +15,8 @@ var sub_label: Label
 var warning_label: Label
 var damage_label: Label
 var help_label: Label
+var dmg_button: Button
+var dmg_panel: VBoxContainer
 var cursor_h: ColorRect
 var cursor_v: ColorRect
 var lever_track: ColorRect
@@ -45,6 +47,14 @@ func _ready() -> void:
 	view_btn.add_theme_font_size_override("font_size", 18)
 	view_btn.pressed.connect(_on_view)
 	add_child(view_btn)
+	dmg_button = Button.new()
+	dmg_button.text = "DMG"
+	dmg_button.position = Vector2(1280 - 120, 120)
+	dmg_button.size = Vector2(104, 44)
+	dmg_button.add_theme_font_size_override("font_size", 18)
+	dmg_button.pressed.connect(_on_dmg_toggle)
+	add_child(dmg_button)
+	_build_damage_panel()
 	var tw := create_tween()
 	tw.tween_interval(12.0)
 	tw.tween_property(help_label, "modulate:a", 0.0, 2.0)
@@ -194,6 +204,29 @@ func _on_reset() -> void:
 
 func _on_view() -> void:
 	ocean.toggle_view()
+
+
+func _build_damage_panel() -> void:
+	dmg_panel = VBoxContainer.new()
+	dmg_panel.position = Vector2(16, 220)
+	dmg_panel.add_theme_constant_override("separation", 6)
+	add_child(dmg_panel)
+	for entry in [["WING L", "wingL"], ["WING R", "wingR"], ["ENGINE", "engine"], ["ELEVATOR", "elevator"], ["RUDDER", "rudder"], ["FUSELAGE", "fuselage"]]:
+		var btn := Button.new()
+		btn.text = str(entry[0])
+		btn.custom_minimum_size = Vector2(140, 40)
+		btn.add_theme_font_size_override("font_size", 16)
+		btn.pressed.connect(_on_damage_button.bind(str(entry[1])))
+		dmg_panel.add_child(btn)
+	dmg_panel.visible = false
+
+
+func _on_dmg_toggle() -> void:
+	dmg_panel.visible = not dmg_panel.visible
+
+
+func _on_damage_button(id: String) -> void:
+	ocean.damage_component(id)
 
 
 func _label(text: String, pos: Vector2, font_size: int, color: Color) -> Label:

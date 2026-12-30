@@ -41,8 +41,8 @@ damage cuts thrust and produces smoke/fire, control-surface damage reduces the
 matching control authority. Hitting the water triggers a splash (ring, column,
 spray) and breaks the aircraft apart.
 
-Damage test keys (no weapons yet): **1** left wing, **2** right wing,
-**3** engine damage, **4** elevator, **5** rudder, **6** fuselage destruction.
+Damage testing is done with the **DMG button** (top right): it opens touch buttons for
+WING L, WING R, ENGINE, ELEVATOR, RUDDER and FUSELAGE.
 
 ### BF2C-1 data (`data/bf2c1.tres`)
 

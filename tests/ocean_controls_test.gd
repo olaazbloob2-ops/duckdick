@@ -77,6 +77,11 @@ func _ready() -> void:
 	_check(ocean.camera.global_position.distance_to(ocean.plane.global_position) < 3.0, "cockpit camera at aircraft")
 	ocean.toggle_view()
 
+	_check(ocean.hud.dmg_panel != null and not ocean.hud.dmg_panel.visible, "damage panel hidden by default")
+	ocean.hud._on_dmg_toggle()
+	_check(ocean.hud.dmg_panel.visible, "DMG button opens damage panel")
+	ocean.hud._on_dmg_toggle()
+
 	ocean.throttle = 1.0
 	var s0: float = ocean.speed
 	await get_tree().create_timer(0.2).timeout
@@ -85,7 +90,7 @@ func _ready() -> void:
 	_check(ocean.speed > s0, "throttle increases speed")
 	_check(ocean.speed < 115.0, "top speed bounded by drag")
 
-	ocean.damage.apply_damage("wingL", 1.0)
+	ocean.damage_component("wingL")
 	await get_tree().create_timer(0.2).timeout
 	_check(not ocean.damage.components["wingL"]["attached"], "wing detaches when destroyed")
 	_check(not ocean.damage.components["aileronUL"]["attached"], "child surfaces detach with wing")
