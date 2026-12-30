@@ -16,7 +16,8 @@ On desktop, the mouse emulates touch.
 - **Drag anywhere on the screen** — moves the steering cursor; the plane flies
   toward it and banks into the turn. Releasing recenters the cursor.
 - **Right-side throttle lever** — drag up/down: 0–100% throttle, top red zone = WEP
-  (arcade overboost: +8% top speed, builds engine heat, overheat cuts power).
+  (arcade overboost: +8% top speed, engine heat builds over ~50 s of continuous use,
+  overheat cuts power until it cools)
 - **RESET button** (top right) or **R** after a splash — restart.
 - **Esc** — quit.
 
@@ -32,8 +33,8 @@ On desktop, the mouse emulates touch.
 
 Cruise, stall and ceiling values are in-game tuning estimates, not historical data.
 The WEP red zone is an arcade mechanic, not a historical BF2C-1 feature.
-The model is a procedural approximation (retracted gear configuration), not a
-Blender-grade replica. Sources: historyofwar.org, en.wikipedia.org/wiki/Curtiss_BF2C_Goshawk,
+The model is a procedural approximation built from lofted elliptical fuselage
+sections and NACA airfoil wings (not a Blender-grade replica). Sources: historyofwar.org, en.wikipedia.org/wiki/Curtiss_BF2C_Goshawk,
 wiki.warthunder.com/unit/bf2c_1, warbirdsresourcegroup.org.
 
 ## Previous prototype: Arena Dogfight
@@ -45,8 +46,9 @@ The original keyboard dogfight is preserved at `scenes/Main.tscn`
 
 - `scenes/OceanFlight.tscn` + `scripts/ocean_flight.gd` — ocean prototype: cursor steering, camera follow, throttle/WEP lever, flight model
 - `scripts/ocean_hud.gd` — touch HUD: telemetry, throttle lever with red WEP zone, cursor, RESET
-- `scripts/bf2c_model.gd` — procedural BF2C-1 biplane with articulated ailerons/elevator/rudder and spinning prop
-- `shaders/ocean.gdshader` — mobile-friendly procedural waves, sun glint, horizon fade
+- `scripts/bf2c_model.gd` — procedural BF2C-1 biplane: lofted fuselage, NACA airfoil wings, articulated ailerons/elevator/rudder, spinning prop
+- `scripts/mesh_tools.gd` — loft/airfoil/ellipse mesh generation with smooth analytic normals
+- `shaders/ocean.gdshader` — unshaded ocean: swell displacement, per-pixel ripple normals, Fresnel sky reflection, sun glint, crest foam, horizon fade
 - `data/` — aircraft data resources (specs + sources)
 - `scenes/Main.tscn`, `scripts/main.gd`, `scripts/player.gd`, `scripts/enemy.gd` — previous arena dogfight
 - `scripts/plane_factory.gd`, `scripts/bullet.gd`, `scripts/hud.gd` — shared model/effects and arena systems

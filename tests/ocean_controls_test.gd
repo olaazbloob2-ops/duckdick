@@ -11,6 +11,13 @@ func _ready() -> void:
 	_check(ocean.plane != null, "plane spawned")
 	_check(ocean.ocean != null, "ocean spawned")
 	_check(is_equal_approx(ocean.spec.max_speed_kph, 362.0), "BF2C-1 data loaded")
+	var lofted := 0
+	for mi in ocean.plane.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh is ArrayMesh and mi.mesh.get_surface_count() > 0:
+			var arrays: Array = mi.mesh.surface_get_arrays(0)
+			if arrays[Mesh.ARRAY_VERTEX].size() > 100:
+				lofted += 1
+	_check(lofted >= 5, "lofted airframe meshes present")
 
 	var forward0: Vector3 = -ocean.plane.global_basis.z
 	_touch(Vector2(400, 360), true, 0)
@@ -20,9 +27,22 @@ func _ready() -> void:
 	_check(ocean.cursor.length() > 0.1, "drag moves steering cursor")
 	var forward1: Vector3 = -ocean.plane.global_basis.z
 	_check(forward0.angle_to(forward1) > 0.05, "plane follows steering input")
+	_check(ocean.plane.global_basis.x.y < -0.02, "turn right banks right wing down")
 	_touch(Vector2(520, 360), false, 0)
 	await get_tree().create_timer(1.2).timeout
 	_check(ocean.cursor.length() < 0.15, "cursor recenters on release")
+
+	_touch(Vector2(400, 360), true, 0)
+	await get_tree().process_frame
+	_drag(Vector2(400, 240), Vector2(0, -120), 0)
+	await get_tree().create_timer(0.5).timeout
+	var peak_pitch := -1.0
+	for i in 20:
+		await get_tree().create_timer(0.03).timeout
+		peak_pitch = maxf(peak_pitch, (-ocean.plane.global_basis.z).y)
+	_check(peak_pitch > 0.05, "pull up pitches nose up")
+	_touch(Vector2(400, 240), false, 0)
+	await get_tree().create_timer(1.2).timeout
 
 	var lr: Rect2 = ocean.lever_rect
 	_check(lr.size.x > 0.0, "lever rect computed")
@@ -33,8 +53,9 @@ func _ready() -> void:
 	await get_tree().create_timer(0.2).timeout
 	_check(ocean.throttle > 1.0, "lever to red zone = WEP throttle")
 	_check(ocean.wep_active, "WEP active above 100 percent")
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(1.0).timeout
 	_check(ocean.engine_heat > 0.0, "WEP builds engine heat")
+	_check(ocean.engine_heat < 0.05, "WEP heat builds slowly")
 	_touch(Vector2(lr.get_center().x, lr.position.y + 2.0), false, 1)
 
 	ocean.plane.global_position.y = 1.0

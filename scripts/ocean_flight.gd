@@ -9,7 +9,7 @@ const MAX_STEER_ANGLE := 0.55
 const TURN_RATE := 2.4
 const CURSOR_RECENTRAL_SPEED := 4.0
 const WEP_MAX := 1.1
-const OCEAN_SIZE := 6000.0
+const OCEAN_SIZE := 8000.0
 
 var spec
 var plane: Node3D
@@ -90,11 +90,11 @@ func _update_lever_rect() -> void:
 func _update_engine(delta: float) -> void:
 	wep_active = throttle > 1.0 and not overheated
 	if wep_active:
-		engine_heat = minf(engine_heat + delta * 0.22, 1.0)
+		engine_heat = minf(engine_heat + delta * 0.02, 1.0)
 		if engine_heat >= 1.0:
 			overheated = true
 	else:
-		engine_heat = maxf(engine_heat - delta * 0.12, 0.0)
+		engine_heat = maxf(engine_heat - delta * 0.06, 0.0)
 		if overheated and engine_heat < 0.35:
 			overheated = false
 	if overheated:
@@ -104,9 +104,9 @@ func _update_engine(delta: float) -> void:
 func _update_flight(delta: float) -> void:
 	if steer_index == -1:
 		cursor = cursor.lerp(Vector2.ZERO, 1.0 - exp(-CURSOR_RECENTRAL_SPEED * delta))
-	var desired_local := Vector3(cursor.x * MAX_STEER_ANGLE, cursor.y * MAX_STEER_ANGLE, -1.0).normalized()
+	var desired_local := Vector3(cursor.x * MAX_STEER_ANGLE, -cursor.y * MAX_STEER_ANGLE, -1.0).normalized()
 	var desired_world := (camera.global_basis * desired_local).normalized()
-	bank = lerpf(bank, -cursor.x * 0.85, 1.0 - exp(-6.0 * delta))
+	bank = lerpf(bank, cursor.x * 0.85, 1.0 - exp(-6.0 * delta))
 	var up_hint := Vector3.UP.rotated(desired_world, bank)
 	var target_basis := PlaneFactory.basis_facing(desired_world, up_hint)
 	plane.basis = plane.basis.slerp(target_basis, clampf(TURN_RATE * delta, 0.0, 1.0)).orthonormalized()
@@ -142,7 +142,7 @@ func _animate_model(delta: float) -> void:
 		a.rotation.x = cursor.x * 0.35 * side
 	var elevator := plane.find_child("Elevator", true, false)
 	if elevator != null:
-		elevator.rotation.x = -cursor.y * 0.35
+		elevator.rotation.x = cursor.y * 0.35
 	var rudder := plane.find_child("Rudder", true, false)
 	if rudder != null:
 		rudder.rotation.y = bank * 0.25
@@ -154,7 +154,7 @@ func _update_camera(delta: float) -> void:
 	camera.global_position = camera.global_position.lerp(desired, t)
 	var forward := -plane.global_basis.z
 	var look: Vector3 = plane.global_position + forward * 10.0
-	look += plane.global_basis.x * cursor.x * 5.0 + plane.global_basis.y * cursor.y * 3.0
+	look += plane.global_basis.x * cursor.x * 5.0 - plane.global_basis.y * cursor.y * 3.0
 	var up := Vector3.UP
 	if absf(forward.dot(Vector3.UP)) > 0.95:
 		up = plane.global_basis.y
@@ -165,7 +165,7 @@ func _build_world() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.15, 0.3, 0.55)
 	sky_mat.sky_horizon_color = Color(0.65, 0.72, 0.8)
-	sky_mat.ground_bottom_color = Color(0.05, 0.12, 0.18)
+	sky_mat.ground_bottom_color = Color(0.02, 0.08, 0.13)
 	sky_mat.ground_horizon_color = Color(0.65, 0.72, 0.8)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
@@ -219,8 +219,8 @@ func _build_ocean() -> void:
 	ocean.name = "Ocean"
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(OCEAN_SIZE, OCEAN_SIZE)
-	mesh.subdivide_width = 128
-	mesh.subdivide_depth = 128
+	mesh.subdivide_width = 256
+	mesh.subdivide_depth = 256
 	ocean.mesh = mesh
 	ocean.material_override = ocean_mat
 	add_child(ocean)
