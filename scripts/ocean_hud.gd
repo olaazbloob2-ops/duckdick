@@ -13,6 +13,7 @@ var heat_fill: ColorRect
 var message_label: Label
 var sub_label: Label
 var warning_label: Label
+var damage_label: Label
 var help_label: Label
 var cursor_h: ColorRect
 var cursor_v: ColorRect
@@ -37,6 +38,13 @@ func _ready() -> void:
 	reset.add_theme_font_size_override("font_size", 18)
 	reset.pressed.connect(_on_reset)
 	add_child(reset)
+	var view_btn := Button.new()
+	view_btn.text = "VIEW"
+	view_btn.position = Vector2(1280 - 120, 68)
+	view_btn.size = Vector2(104, 44)
+	view_btn.add_theme_font_size_override("font_size", 18)
+	view_btn.pressed.connect(_on_view)
+	add_child(view_btn)
 	var tw := create_tween()
 	tw.tween_interval(12.0)
 	tw.tween_property(help_label, "modulate:a", 0.0, 2.0)
@@ -55,6 +63,8 @@ func _process(_delta: float) -> void:
 	throttle_label.text = "THR %03d%%" % int(ocean.throttle * 100.0)
 	wep_label.visible = ocean.wep_active
 	warning_label.text = "OVERHEAT - POWER CUT" if ocean.overheated else ""
+	var dw: String = ocean.get_damage_warnings()
+	damage_label.text = "DAMAGE: " + dw if dw != "" else ""
 	heat_fill.size = Vector2(180.0 * ocean.engine_heat, 8)
 	heat_fill.visible = ocean.engine_heat > 0.01
 	heat_bg.visible = heat_fill.visible
@@ -170,12 +180,20 @@ func _build_messages() -> void:
 	warning_label.size = Vector2(1280, 34)
 	warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(warning_label)
-	help_label = _label("Drag to steer   Right lever = throttle   Red zone = WEP", Vector2(20, 688), 15, Color(0.85, 0.9, 0.95, 0.8))
+	damage_label = _label("", Vector2(0, 144), 20, Color(1, 0.6, 0.2))
+	damage_label.size = Vector2(1280, 34)
+	damage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(damage_label)
+	help_label = _label("1 finger: steer/throttle   2 fingers or right-drag: look   VIEW: cockpit", Vector2(20, 688), 15, Color(0.85, 0.9, 0.95, 0.8))
 	add_child(help_label)
 
 
 func _on_reset() -> void:
 	ocean.get_tree().reload_current_scene()
+
+
+func _on_view() -> void:
+	ocean.toggle_view()
 
 
 func _label(text: String, pos: Vector2, font_size: int, color: Color) -> Label:

@@ -58,6 +58,41 @@ func _ready() -> void:
 	_check(ocean.engine_heat < 0.05, "WEP heat builds slowly")
 	_touch(Vector2(lr.get_center().x, lr.position.y + 2.0), false, 1)
 
+	ocean.plane.global_basis = Basis.IDENTITY
+	ocean.plane.global_position = Vector3(0, 300, 0)
+	ocean.cursor = Vector2.ZERO
+	ocean.look_yaw = 0.0
+	ocean.look_pitch = 0.0
+
+	var plane_fwd: Vector3 = -ocean.plane.global_basis.z
+	ocean.apply_look_delta(Vector2(0, -2000))
+	await get_tree().create_timer(0.2).timeout
+	_check(ocean.look_pitch > PI, "camera pitch unclamped 360")
+	_check((-ocean.plane.global_basis.z).angle_to(plane_fwd) < 0.2, "looking around does not turn plane")
+	ocean.apply_look_delta(Vector2(0, 2000))
+
+	ocean.toggle_view()
+	await get_tree().create_timer(0.3).timeout
+	_check(ocean.view_mode == "cockpit", "cockpit view toggled")
+	_check(ocean.camera.global_position.distance_to(ocean.plane.global_position) < 3.0, "cockpit camera at aircraft")
+	ocean.toggle_view()
+
+	ocean.throttle = 1.0
+	var s0: float = ocean.speed
+	await get_tree().create_timer(0.2).timeout
+	_check(ocean.speed - s0 < 5.0, "speed changes gradually")
+	await get_tree().create_timer(2.0).timeout
+	_check(ocean.speed > s0, "throttle increases speed")
+	_check(ocean.speed < 115.0, "top speed bounded by drag")
+
+	ocean.damage.apply_damage("wingL", 1.0)
+	await get_tree().create_timer(0.2).timeout
+	_check(not ocean.damage.components["wingL"]["attached"], "wing detaches when destroyed")
+	_check(not ocean.damage.components["aileronUL"]["attached"], "child surfaces detach with wing")
+	_check(ocean.damage.lift_factor < 1.0, "wing loss reduces lift")
+	_check(absf(ocean.damage.roll_bias) > 0.0, "wing loss creates roll bias")
+	_check(ocean.damage.debris_list.size() > 0, "detached wing becomes debris")
+
 	ocean.plane.global_position.y = 1.0
 	await get_tree().create_timer(0.2).timeout
 	_check(ocean.crashed, "ocean contact crashes plane")

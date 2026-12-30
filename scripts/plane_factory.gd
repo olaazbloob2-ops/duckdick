@@ -159,3 +159,70 @@ static func _add(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot: V
 	mi.rotation = rot
 	parent.add_child(mi)
 	return mi
+
+
+static func spawn_splash(parent: Node, pos: Vector3) -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.8
+	torus.outer_radius = 1.1
+	torus.rings = 32
+	torus.ring_segments = 8
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.8, 0.88, 0.92, 0.8)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.mesh = torus
+	ring.material_override = mat
+	ring.position = pos + Vector3(0, 0.3, 0)
+	parent.add_child(ring)
+	var tw := parent.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(14, 14, 14), 1.2)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 1.2)
+	tw.chain().tween_callback(ring.queue_free)
+
+	var column := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.4
+	cyl.bottom_radius = 1.4
+	cyl.height = 7.0
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color(0.85, 0.9, 0.95, 0.7)
+	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	column.mesh = cyl
+	column.material_override = cmat
+	column.position = pos + Vector3(0, 3.0, 0)
+	parent.add_child(column)
+	var tw2 := parent.create_tween()
+	tw2.set_parallel(true)
+	tw2.tween_property(column, "scale", Vector3(1.6, 1.4, 1.6), 0.5)
+	tw2.tween_property(cmat, "albedo_color:a", 0.0, 0.9)
+	tw2.chain().tween_callback(column.queue_free)
+
+	var particles := CPUParticles3D.new()
+	particles.position = pos + Vector3(0, 0.5, 0)
+	particles.amount = 60
+	particles.lifetime = 1.4
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.direction = Vector3.UP
+	particles.spread = 25.0
+	particles.gravity = Vector3(0, -9.8, 0)
+	particles.initial_velocity_min = 8.0
+	particles.initial_velocity_max = 18.0
+	particles.scale_amount_min = 0.2
+	particles.scale_amount_max = 0.6
+	var pmesh := SphereMesh.new()
+	pmesh.radius = 0.25
+	pmesh.height = 0.5
+	var pmat := StandardMaterial3D.new()
+	pmat.albedo_color = Color(0.85, 0.9, 0.95)
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmesh.material = pmat
+	particles.mesh = pmesh
+	parent.add_child(particles)
+	particles.emitting = true
+	var timer := parent.get_tree().create_timer(2.5)
+	timer.timeout.connect(particles.queue_free)
